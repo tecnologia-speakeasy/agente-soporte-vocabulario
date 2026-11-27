@@ -96,6 +96,7 @@ export const ETIQUETA_MOTIVO: Record<string, string> = {
   acceso_plataforma: "Acceso a la plataforma",
   pago: "Pago",
   reembolso: "Reembolso",
+  interesado_compra: "Quiere comprar",
   solicita_persona: "Pidió una persona",
   molestia: "Molestia",
   fuera_de_alcance: "Fuera de alcance",
