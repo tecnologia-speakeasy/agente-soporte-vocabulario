@@ -26,6 +26,10 @@ const entero = (porDefecto: number, minimo: number) =>
 
 const esquema = z.object({
   DATABASE_URL: requerida(),
+  /** Base del registro de compras (cartera_compras). Opcional: sin ella solo se usa la lista de la página de búsqueda. */
+  CARTERA_DATABASE_URL: opcional(),
+  /** Ids de producto de cartera que cuentan como compra del vocabulario (separados por comas). */
+  CARTERA_PRODUCTO_IDS: opcional(),
   ANTHROPIC_API_KEY: requerida(),
   ANTHROPIC_MODEL: z.preprocess(vacioAUndefined, z.string().default("claude-opus-5-5")),
   /** Esfuerzo de razonamiento. "none" = no enviar el parámetro (para modelos que no lo soportan). */
@@ -82,6 +86,11 @@ export function revisarEnv(): { ok: boolean; problemas: string[] } {
   if (resultado.success && !resultado.data.GHL_MOTIVO_ESCALADO_FIELD_ID) {
     problemas.push(
       "GHL_MOTIVO_ESCALADO_FIELD_ID: vacía (aviso) — al escalar no se actualizará el campo motivo_escalado",
+    );
+  }
+  if (resultado.success && !resultado.data.CARTERA_DATABASE_URL) {
+    problemas.push(
+      "CARTERA_DATABASE_URL: vacía (aviso) — no se consultará el registro de compras, solo la lista de la página de búsqueda",
     );
   }
   return { ok: resultado.success, problemas };

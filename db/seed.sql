@@ -26,8 +26,23 @@ SELECT v.categoria, v.titulo, v.contenido, TRUE, v.orden
 FROM (VALUES
   ('atencion',
    'Quiénes escriben y cómo empezar la conversación',
-   'Escriben tanto personas que ya compraron el Vocabulario de Profesiones como personas que todavía no lo han comprado y quieren información. Por eso, cuando el mensaje es general, no supongas que ya compró ni que tiene un problema, y no le des una lista de opciones (por ejemplo "¿no encuentras el vocabulario o no sabes elegir tu profesión?"). Pregúntale de forma abierta y amable qué necesita, por ejemplo: "¡Hola! Cuéntame, ¿en qué te puedo ayudar?" o "Con gusto te ayudo, cuéntame qué necesitas 😊". Según lo que responda, sigue el proceso que corresponda: si ya compró, ayúdale con su acceso o su vocabulario; si todavía no lo ha comprado o quiere información para comprarlo, escala el caso (motivo: interesado_compra).',
+   'Escriben tanto personas que ya compraron el Vocabulario de Profesiones como personas que todavía no lo han comprado y quieren información. Por eso, cuando el mensaje es general, no supongas que ya compró ni que tiene un problema, y no le des una lista de opciones (por ejemplo "¿no encuentras el vocabulario o no sabes elegir tu profesión?"). Pregúntale de forma abierta y amable qué necesita, por ejemplo: "¡Hola! Cuéntame, ¿en qué te puedo ayudar?" o "Con gusto te ayudo, cuéntame qué necesitas 😊". Según lo que responda, sigue el proceso que corresponda: si ya compró, ayúdale con su acceso o su vocabulario; si todavía no lo ha comprado o quiere información para comprarlo, dale la información de la base de conocimiento (qué incluye, precio y enlace de compra) sin presionarlo.',
    5),
+  ('venta',
+   'Qué es el Vocabulario de Profesiones y qué incluye',
+   'Es el curso de Vocabulario de Profesiones de Speak Easy: vocabulario en inglés de la profesión u oficio de cada persona, con palabras y frases que se usan en el entorno laboral. Incluye:
+1. Una cartilla personalizada de su profesión u oficio.
+2. Una explicación sencilla en español de cada palabra.
+3. Ejemplos para entender cómo se usa cada término.
+4. Frases completas con su traducción para usar en el trabajo.
+5. Acceso a los vocabularios de muchas otras profesiones, sin pagar nada adicional por ellos.
+Todo se consulta en la Plataforma de estudiantes (https://www.speakeasyacademia.com/), a la que se le da acceso después de la compra, y el material se puede descargar para estudiarlo a su ritmo. Si su profesión no está entre los vocabularios disponibles, el equipo le prepara un vocabulario ajustado a su profesión.',
+   6),
+  ('venta',
+   'Precio y enlace de compra',
+   'El precio del Vocabulario de Profesiones es de 97 USD y se paga únicamente de contado (en un solo pago). Se compra en este enlace: https://pay.hotmart.com/T108694887W?off=vmtsedt5&checkoutMode=10
+Si la persona quiere comprarlo, compártele el enlace. Después de la compra sigue el proceso de "Cómo obtener el vocabulario después de la compra". Si pregunta por descuentos u otros precios, o tiene problemas para pagar, escala el caso (motivo: interesado_compra).',
+   7),
   ('acceso',
    'Cómo obtener el vocabulario después de la compra',
    'Proceso después de comprar:

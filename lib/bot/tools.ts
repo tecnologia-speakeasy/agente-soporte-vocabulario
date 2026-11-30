@@ -29,7 +29,7 @@ export const HERRAMIENTAS: HerramientaClaude[] = [
         motivo: {
           type: "string",
           description:
-            "Etiqueta corta del motivo, ej. correo_no_autorizado, acceso_plataforma, pago, reembolso, solicita_persona, molestia, fuera_de_alcance.",
+            "Etiqueta corta del motivo, ej. correo_no_autorizado, correo_sin_habilitar, revisar_compra, acceso_plataforma, pago, reembolso, interesado_compra, solicita_persona, molestia, fuera_de_alcance.",
         },
         resumen: {
           type: "string",
@@ -74,10 +74,10 @@ export const HERRAMIENTAS: HerramientaClaude[] = [
   {
     name: "verificar_acceso_vocabulario",
     description:
-      "Consulta, con el correo de compra, si el usuario tiene acceso al vocabulario (lista de correos autorizados) y, " +
-      "si lo tiene, qué profesión eligió y si su vocabulario está \"lista\" o \"en_preparacion\". Devuelve " +
-      "profesiones_elegidas vacío si todavía no eligió profesión. Úsala solo con el correo que el usuario dice que es " +
-      "suyo. Hay un límite de consultas por conversación.",
+      "Consulta, con el correo de compra, si el usuario compró el vocabulario (registro de compras y lista de correos " +
+      "que acepta la página de búsqueda) y, si lo compró, qué profesión eligió y si su vocabulario está \"lista\" o " +
+      "\"en_preparacion\". Devuelve profesiones_elegidas vacío si todavía no eligió profesión. Úsala solo con el correo " +
+      "que el usuario dice que es suyo. Hay un límite de consultas por conversación.",
     strict: true,
     input_schema: {
       type: "object",
@@ -239,6 +239,7 @@ export async function ejecutarHerramienta(
           };
         }
         const resultado = await verificarAcceso(correo);
+        if (resultado.aviso) ctx.avisos.push("No se pudo consultar el registro de compras (cartera) al verificar un correo.");
         if (resultado.autorizado) await guardarDatoMemoria(ctx.contactId, "correo_compra", resultado.correo);
         return { contenido: JSON.stringify(resultado), esError: false };
       }

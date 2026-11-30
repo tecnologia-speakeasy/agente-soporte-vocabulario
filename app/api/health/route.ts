@@ -1,4 +1,5 @@
 import { exigirAdmin } from "@/lib/auth";
+import { resumenCartera } from "@/lib/bot/cartera";
 import { resumenVocabulario } from "@/lib/bot/vocabulario";
 import { getSql } from "@/lib/db";
 import { revisarEnv } from "@/lib/env";
@@ -39,12 +40,17 @@ export async function GET(request: Request) {
     }
   }
 
+  // Registro de compras (otra base, solo lectura). Si falla, el bot sigue con la lista de la página de
+  // búsqueda, así que no cambia "ok"; revisa "compras.ok".
+  const compras = await resumenCartera();
+
   const ok = env.ok && db.ok && (db.migraciones?.length ?? 0) > 0 && vocabulario.ok;
   return Response.json(
     {
       ok,
       db,
       vocabulario,
+      compras,
       env,
       modelo: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
       prompt_marcadores_pendientes: marcadoresPendientes(),

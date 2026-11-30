@@ -26,29 +26,46 @@ const PARAMETROS_NO_POSTGRES = [
  * Limpia la URL de conexión. Si trae `?schema=...` (formato de Prisma), lo quita de la URL
  * y lo devuelve para usarlo como search_path, que es lo que significa en Prisma.
  */
-export function prepararConexion(url: string): { url: string; esquema: string | null } {
+export function prepararConexion(
+  url: string,
+  variable = "DATABASE_URL",
+): { url: string; esquema: string | null; tieneSslmode: boolean } {
   let u: URL;
   try {
     u = new URL(url);
   } catch {
-    return { url, esquema: null }; // formatos que URL no entiende (p. ej. varios hosts): se usan tal cual
+    // formatos que URL no entiende (p. ej. varios hosts): se usan tal cual
+    return { url, esquema: null, tieneSslmode: /[?&]sslmode=/.test(url) };
   }
   const esquema = u.searchParams.get("schema")?.trim() || null;
   if (esquema && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(esquema)) {
-    throw new Error(`El parámetro schema de DATABASE_URL no es un nombre de esquema válido: "${esquema}"`);
+    throw new Error(`El parámetro schema de ${variable} no es un nombre de esquema válido: "${esquema}"`);
   }
   for (const parametro of PARAMETROS_NO_POSTGRES) u.searchParams.delete(parametro);
-  return { url: u.toString(), esquema };
+  return { url: u.toString(), esquema, tieneSslmode: u.searchParams.has("sslmode") };
 }
 
-function crearCliente(urlOriginal: string) {
-  const { url, esquema } = prepararConexion(urlOriginal);
+interface OpcionesCliente {
+  variable: string;
+  max: number;
+  connectTimeout: number;
+  /** Parámetros de sesión adicionales (se envían al conectar). */
+  parametros?: Record<string, string>;
+  /** Cifra la conexión si la URL no trae sslmode. */
+  sslPorDefecto?: boolean;
+}
+
+function crearCliente(urlOriginal: string, opciones: OpcionesCliente) {
+  const { url, esquema, tieneSslmode } = prepararConexion(urlOriginal, opciones.variable);
+  const connection = { ...(esquema ? { search_path: esquema } : {}), ...opciones.parametros };
   return postgres(url, {
-    ...(esquema ? { connection: { search_path: esquema } } : {}),
+    ...(Object.keys(connection).length > 0 ? { connection } : {}),
+    // "require" cifra sin validar el certificado (servidores con certificado propio).
+    ...(opciones.sslPorDefecto && !tieneSslmode ? { ssl: "require" as const } : {}),
     // En serverless conviene un pool pequeño y usar el pooler de tu proveedor (Neon, Supabase, etc.).
-    max: tamanoPool(),
+    max: opciones.max,
     idle_timeout: 20,
-    connect_timeout: 10,
+    connect_timeout: opciones.connectTimeout,
     // Compatible con poolers en modo transacción (PgBouncer / Supabase pooler).
     prepare: false,
     onnotice: () => {},
@@ -64,7 +81,7 @@ function crearCliente(urlOriginal: string) {
   });
 }
 
-const globalParaSql = globalThis as unknown as { __sqlVocabulario?: Sql };
+const globalParaSql = globalThis as unknown as { __sqlVocabulario?: Sql; __sqlCartera?: Sql };
 
 /** Cliente de Postgres compartido (se reutiliza entre invocaciones y entre recargas en desarrollo). */
 export function getSql(): Sql {
@@ -73,7 +90,32 @@ export function getSql(): Sql {
     if (!url || url.trim() === "") {
       throw new Error("DATABASE_URL no está configurada. Revisa tu .env.local o las variables de Vercel.");
     }
-    globalParaSql.__sqlVocabulario = crearCliente(url);
+    globalParaSql.__sqlVocabulario = crearCliente(url, {
+      variable: "DATABASE_URL",
+      max: tamanoPool(),
+      connectTimeout: 10,
+    });
   }
   return globalParaSql.__sqlVocabulario;
+}
+
+/**
+ * Cliente de la base del registro de compras (CARTERA_DATABASE_URL), o null si no está configurada.
+ * Es de solo lectura: la sesión se abre con default_transaction_read_only, así que cualquier
+ * escritura falla en el servidor. Los tiempos son cortos para que, si esa base no responde,
+ * el bot siga funcionando con la lista de la página de búsqueda.
+ */
+export function getSqlCartera(): Sql | null {
+  const url = process.env.CARTERA_DATABASE_URL;
+  if (!url || url.trim() === "") return null;
+  if (!globalParaSql.__sqlCartera) {
+    globalParaSql.__sqlCartera = crearCliente(url, {
+      variable: "CARTERA_DATABASE_URL",
+      max: 2,
+      connectTimeout: 5,
+      parametros: { default_transaction_read_only: "on", statement_timeout: "8000" },
+      sslPorDefecto: true,
+    });
+  }
+  return globalParaSql.__sqlCartera;
 }

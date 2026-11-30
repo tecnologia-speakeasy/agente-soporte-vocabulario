@@ -93,6 +93,8 @@ export const ETIQUETA_ESTADO: Record<string, string> = {
 
 export const ETIQUETA_MOTIVO: Record<string, string> = {
   correo_no_autorizado: "Correo no autorizado",
+  correo_sin_habilitar: "Compró, falta habilitar el correo",
+  revisar_compra: "Revisar compra",
   acceso_plataforma: "Acceso a la plataforma",
   pago: "Pago",
   reembolso: "Reembolso",
@@ -118,17 +120,35 @@ export function resumenHerramienta(h: { nombre: string; entrada: unknown; result
   switch (h.nombre) {
     case "verificar_acceso_vocabulario": {
       try {
+        // Los turnos anteriores al registro de compras no traen compra ni habilitado_en_pagina_busqueda.
         const r = JSON.parse(resultado) as {
           autorizado?: boolean;
+          habilitado_en_pagina_busqueda?: boolean;
+          compra?: { fecha: string; estado: string; vigente: boolean; acceso_plataforma_activo: boolean } | null;
           profesiones_elegidas?: { profesion: string; estado: string }[];
+          aviso?: string;
         };
-        if (!r.autorizado) return "correo no autorizado";
-        const profesiones = r.profesiones_elegidas ?? [];
-        if (profesiones.length === 0) return "autorizado, todavía no eligió profesión";
-        const lista = profesiones
-          .map((p) => `${p.profesion} (${p.estado === "lista" ? "lista" : "en preparación"})`)
-          .join(", ");
-        return `autorizado · ${lista}`;
+        const partes: string[] = [];
+        if (!r.autorizado) {
+          partes.push(r.compra ? `compra no vigente (${r.compra.estado})` : "correo no autorizado");
+        } else {
+          partes.push("autorizado");
+          if (r.compra?.vigente) {
+            partes.push(`compra del ${diaCorto(r.compra.fecha)}`);
+            if (!r.compra.acceso_plataforma_activo) partes.push("sin acceso a la plataforma");
+          }
+          if (r.habilitado_en_pagina_busqueda === false) partes.push("correo sin habilitar en la página de búsqueda");
+          const profesiones = r.profesiones_elegidas ?? [];
+          partes.push(
+            profesiones.length === 0
+              ? "todavía no eligió profesión"
+              : profesiones
+                  .map((p) => `${p.profesion} (${p.estado === "lista" ? "lista" : "en preparación"})`)
+                  .join(", "),
+          );
+        }
+        if (r.aviso) partes.push("no se pudo consultar el registro de compras");
+        return partes.join(" · ");
       } catch {
         return resultado;
       }

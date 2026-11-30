@@ -52,9 +52,26 @@ El bot **solo lee** tres tablas del esquema `vocabulario`, que administra la pá
 | `vocab_profesiones_estudiante` | Saber qué profesión eligió ese correo. |
 | `vocab_vocabularios` | El catálogo: se inyecta en el prompt (parte cacheada) y sirve para saber si el PDF ya existe. |
 
-`verificar_acceso_vocabulario` devuelve, para un correo:
+## Registro de compras (`cartera_compras`, otra base)
 
-- `autorizado: false` → no devuelve nada más. El bot pregunta si compró con otro correo y, si tampoco aparece, escala (`correo_no_autorizado`).
+Además, el bot **lee** las compras del vocabulario en la tabla `public.cartera_compras` de la base del sistema de cartera (`CARTERA_DATABASE_URL`). Ahí quedan las compras que registra el webhook de Hotmart. Solo cuenta las compras de los productos de `CARTERA_PRODUCTO_IDS` (por defecto `95495530-e4c7-4350-9150-569e4be587da`, "VOCABULARIO DIC 26"). Si una campaña nueva crea otro producto, agrega su id separado por comas.
+
+- La conexión es de **solo lectura** (la sesión se abre con `default_transaction_read_only`), va cifrada (`sslmode=require` si la URL no trae `sslmode`) y tiene tiempos cortos (5 s para conectar, 8 s por consulta).
+- Si `CARTERA_DATABASE_URL` está vacía o esa base no responde, el bot sigue funcionando solo con `vocab_correos_autorizados`. Cuando no responde, el bot no le dice al usuario que su correo no aparece: escala (`revisar_compra`), y el turno queda con un aviso en el panel.
+- Una compra cuenta como vigente salvo que su estado en `cartera_estados` diga cancelado, reembolsado, devolución o sin acceso.
+- `/api/health` muestra el estado en `compras` (conexión, productos y número de compras).
+
+`verificar_acceso_vocabulario` consulta las dos fuentes y devuelve, para un correo:
+
+- `autorizado`: compró. Es `true` si la página de búsqueda acepta el correo (`vocab_correos_autorizados`) **o** si tiene una compra vigente en `cartera_compras`.
+- `habilitado_en_pagina_busqueda`: si la página de búsqueda acepta el correo. Solo así puede elegir su profesión.
+- `compra`: la compra registrada en cartera (fecha, estado, si está vigente y si ya tiene acceso a la plataforma), o `null`.
+
+Y el bot lo interpreta así:
+
+- `autorizado: false` sin compra → no devuelve profesiones. El bot pregunta si compró con otro correo y, si tampoco aparece, escala (`correo_no_autorizado`).
+- `autorizado: false` con una compra no vigente → escala (`revisar_compra`) sin explicarle el estado.
+- `autorizado: true`, `habilitado_en_pagina_busqueda: false` y sin profesión elegida → compró, pero la página todavía no acepta su correo: escala (`correo_sin_habilitar`) para que el equipo lo habilite.
 - `autorizado: true` con `profesiones_elegidas: []` → todavía no elige profesión: el bot le explica cómo hacerlo en la página de búsqueda.
 - Profesión `lista` → el bot le explica que la encuentra en https://www.speakeasyacademia.com/, curso VOCABULARIO DE PROFESIONES.
 - Profesión `en_preparacion` (la marcó como nueva, o existe pero sin PDF) → el bot le dice que pronto estará lista y que se le avisará por WhatsApp.
@@ -83,6 +100,8 @@ Variables de entorno (en `.env.example` hay una versión comentada):
 | Variable | Descripción |
 |---|---|
 | `DATABASE_URL` | Conexión a Postgres. En Vercel usa la URL del *pooler* de tu proveedor. Acepta `?schema=nombre` (formato de Prisma): las tablas se crean y se leen en ese esquema. |
+| `CARTERA_DATABASE_URL` | Opcional. Base del registro de compras (`public.cartera_compras`), solo lectura. Si está vacía, solo se usa la lista de la página de búsqueda. |
+| `CARTERA_PRODUCTO_IDS` | Opcional. Ids de `cartera_productos` que cuentan como compra del vocabulario, separados por comas. Por defecto, "VOCABULARIO DIC 26". |
 | `ANTHROPIC_API_KEY` | API key de Anthropic. |
 | `ANTHROPIC_MODEL` | Modelo de Claude. Por defecto `claude-opus-5-5`. |
 | `ANTHROPIC_EFFORT` | Opcional. Esfuerzo de razonamiento: `low` (por defecto, ideal para chat), `medium`, `high`, `xhigh`, `max`, o `none` para no enviarlo (modelos que no lo soportan). |

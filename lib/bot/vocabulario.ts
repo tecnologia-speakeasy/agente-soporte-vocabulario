@@ -1,10 +1,11 @@
 import { getSql } from "../db";
 import { normalizar } from "./activation";
+import { comprasDelCorreo, type CompraRegistrada } from "./cartera";
 
 /**
  * Lectura del esquema "vocabulario", que administra la página de búsqueda de vocabulario
  * (busquedavocabulario.speakeasyacademia.com). El bot solo lee:
- * - vocab_correos_autorizados: quién compró (fuente de verdad del acceso);
+ * - vocab_correos_autorizados: los correos que acepta la página (compradores anteriores y habilitados);
  * - vocab_profesiones_estudiante: qué profesión eligió cada correo ("existente" o "nuevo");
  * - vocab_vocabularios: el catálogo (si un vocabulario no tiene PDF, está en preparación).
  * Las tablas rutina_* son de otro programa y no se usan.
@@ -24,9 +25,23 @@ export interface ProfesionElegida {
   elegida_el: string;
 }
 
-export type ResultadoVerificacion =
-  | { correo: string; autorizado: false }
-  | { correo: string; autorizado: true; profesiones_elegidas: ProfesionElegida[] };
+export interface ResultadoVerificacion {
+  correo: string;
+  /** Tiene derecho al vocabulario: la página de búsqueda acepta el correo o tiene una compra vigente registrada. */
+  autorizado: boolean;
+  /** La página de búsqueda acepta el correo (vocab_correos_autorizados): solo así puede elegir su profesión. */
+  habilitado_en_pagina_busqueda: boolean;
+  /** Compra más relevante en el registro de compras (cartera), o null si no hay ninguna. */
+  compra: CompraRegistrada | null;
+  /** Solo si autorizado. */
+  profesiones_elegidas?: ProfesionElegida[];
+  /** Solo si no se pudo consultar el registro de compras. */
+  aviso?: string;
+}
+
+export const AVISO_REGISTRO_NO_DISPONIBLE =
+  "No se pudo consultar el registro de compras. Si el correo no aparece, no le digas al usuario que no " +
+  "aparece: escala (motivo: revisar_compra) para que el equipo confirme la compra.";
 
 /** Quita espacios (incluidos tabuladores y saltos) y pasa a minúsculas. */
 export function normalizarCorreo(correo: string): string {
@@ -69,19 +84,36 @@ export function estadoProfesion(
 }
 
 /**
- * Verifica un correo. Si no está autorizado no devuelve nada más, aunque haya datos en otras tablas.
+ * Verifica un correo en las dos fuentes de compradores:
+ * - vocab_correos_autorizados (base del bot): los correos que acepta la página de búsqueda;
+ * - el registro de compras (cartera_compras, otra base): las compras del producto vocabulario.
+ * Si no está autorizado no devuelve profesiones, aunque haya datos en otras tablas.
  * Nunca devuelve nombres, enlaces a PDF ni datos de otras personas.
  */
 export async function verificarAcceso(correoEntrada: string): Promise<ResultadoVerificacion> {
   const correo = normalizarCorreo(correoEntrada);
   const sql = getSql();
-  const [{ autorizado }] = await sql<{ autorizado: boolean }[]>`
-    SELECT EXISTS (
-      SELECT 1 FROM vocabulario.vocab_correos_autorizados
-      WHERE lower(regexp_replace(correo, '[[:space:]]', '', 'g')) = ${correo}
-    ) AS autorizado
-  `;
-  if (!autorizado) return { correo, autorizado: false };
+  const [[{ habilitado }], registro] = await Promise.all([
+    sql<{ habilitado: boolean }[]>`
+      SELECT EXISTS (
+        SELECT 1 FROM vocabulario.vocab_correos_autorizados
+        WHERE lower(regexp_replace(correo, '[[:space:]]', '', 'g')) = ${correo}
+      ) AS habilitado
+    `,
+    comprasDelCorreo(correo),
+  ]);
+
+  const compras = registro.estado === "ok" ? registro.compras : [];
+  const compra = compras.find((c) => c.vigente) ?? compras[0] ?? null;
+  const autorizado = habilitado || compra?.vigente === true;
+  const base: ResultadoVerificacion = {
+    correo,
+    autorizado,
+    habilitado_en_pagina_busqueda: habilitado,
+    compra,
+    ...(registro.estado === "error" ? { aviso: AVISO_REGISTRO_NO_DISPONIBLE } : {}),
+  };
+  if (!autorizado) return base;
 
   const elegidas = await sql<{ categoria: string; vocabulario: string; creado_en: Date }[]>`
     SELECT categoria, vocabulario, creado_en
@@ -92,8 +124,7 @@ export async function verificarAcceso(correoEntrada: string): Promise<ResultadoV
   `;
   const catalogo = elegidas.length > 0 ? await catalogoVocabularios() : [];
   return {
-    correo,
-    autorizado: true,
+    ...base,
     profesiones_elegidas: elegidas.map((f) => {
       const { estado, nombre } = estadoProfesion(f, catalogo);
       return { profesion: nombre, estado, elegida_el: f.creado_en.toISOString().slice(0, 10) };
