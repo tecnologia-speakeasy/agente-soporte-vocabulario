@@ -24,6 +24,10 @@ DELETE FROM conocimiento WHERE titulo LIKE '[PLACEHOLDER]%';
 INSERT INTO conocimiento (categoria, titulo, contenido, activo, orden)
 SELECT v.categoria, v.titulo, v.contenido, TRUE, v.orden
 FROM (VALUES
+  ('atencion',
+   'Quiénes escriben y cómo empezar la conversación',
+   'Escriben tanto personas que ya compraron el Vocabulario de Profesiones como personas que todavía no lo han comprado y quieren información. Por eso, cuando el mensaje es general, no supongas que ya compró ni que tiene un problema, y no le des una lista de opciones (por ejemplo "¿no encuentras el vocabulario o no sabes elegir tu profesión?"). Pregúntale de forma abierta y amable qué necesita, por ejemplo: "¡Hola! Cuéntame, ¿en qué te puedo ayudar?" o "Con gusto te ayudo, cuéntame qué necesitas 😊". Según lo que responda, sigue el proceso que corresponda: si ya compró, ayúdale con su acceso o su vocabulario; si todavía no lo ha comprado o quiere información para comprarlo, escala el caso (motivo: interesado_compra).',
+   5),
   ('acceso',
    'Cómo obtener el vocabulario después de la compra',
    'Proceso después de comprar:
