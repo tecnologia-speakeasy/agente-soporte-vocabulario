@@ -526,19 +526,32 @@ export async function detalleConversacion(id: number): Promise<DetalleConversaci
   };
 }
 
+/**
+ * Guarda la revisión de una conversación. La nota se guarda siempre (con o sin marca);
+ * con revision "conservar" la marca queda como estaba y solo cambia la nota.
+ * Devuelve lo que quedó guardado en la base, o null si la conversación no existe.
+ */
 export async function guardarRevisionSesion(
   sesionId: number,
-  revision: "bien" | "mal" | null,
+  revision: "bien" | "mal" | null | "conservar",
   nota: string | null,
-): Promise<void> {
+): Promise<{ revision: "bien" | "mal" | null; nota: string | null } | null> {
   const sql = getSql();
-  await sql`
+  const conservar = revision === "conservar";
+  const marca = conservar ? null : revision;
+  const [fila] = await sql`
     UPDATE sesiones
-    SET revision = ${revision},
-        revision_nota = ${revision ? nota : null},
-        revisada_en = CASE WHEN ${revision}::text IS NULL THEN NULL ELSE now() END
+    SET revision = CASE WHEN ${conservar} THEN revision ELSE ${marca}::text END,
+        revisada_en = CASE
+          WHEN ${conservar} THEN revisada_en
+          WHEN ${marca}::text IS NULL THEN NULL
+          ELSE now()
+        END,
+        revision_nota = ${nota}
     WHERE id = ${sesionId}
+    RETURNING revision, revision_nota
   `;
+  return fila ? { revision: fila.revision, nota: fila.revision_nota } : null;
 }
 
 /** Comprueba la conexión y que exista la migración del panel. */

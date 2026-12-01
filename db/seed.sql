@@ -59,6 +59,10 @@ Si pregunta si le va a enseñar inglés: no es un curso de inglés, es una herra
    'Sesiones en vivo (solo si pregunta)',
    'No menciones sesiones ni clases en vivo cuando describas el vocabulario o lo que incluye. Solo si la persona pregunta por clases o sesiones en vivo, responde que tendrá 8 sesiones en vivo, sin dar más detalles.',
    10),
+  ('venta',
+   'Un solo vocabulario a la medida por compra',
+   'Cada compra del Vocabulario de Profesiones permite mandar a hacer un solo vocabulario a la medida (el de su profesión). Una persona no puede mandar a hacer dos o más vocabularios a la medida con la misma compra. Si tiene dos profesiones, dile que con su compra puede pedir uno solo y que elija el que más le sirva; si la otra profesión ya está en el "Catálogo de vocabularios", también la puede consultar en la plataforma sin pagar más. Si quiere uno para otra persona (un familiar, un amigo, un compañero), la otra persona también debe comprar el Vocabulario de Profesiones con su propio correo, y así puede mandar a hacer el suyo; si la venta sigue abierta, puedes compartirle el enlace de compra. Esto no cambia el acceso a los vocabularios de otras profesiones que ya existen en la Plataforma de estudiantes: ese acceso sigue incluido sin pagar nada adicional.',
+   11),
   ('acceso',
    'Cómo obtener el vocabulario después de la compra',
    'Proceso después de comprar:

@@ -16,6 +16,7 @@ import {
 } from "@/lib/admin/formato";
 import { exigirSesionPanel } from "@/lib/admin/sesion";
 import { Cargando, InsigniaEstado, InsigniaPrueba, InsigniaRevision, Tarjeta } from "../../ui";
+import { FormularioRevision } from "./formulario-revision";
 
 export default function PaginaConversacion(props: PageProps<"/admin/conversaciones/[id]">) {
   return (
@@ -65,7 +66,15 @@ async function Contenido({ params }: { params: PageProps<"/admin/conversaciones/
 
         <div className="flex flex-col gap-6">
           <Tarjeta titulo="Revisión">
-            <FormularioRevision sesionId={sesion.id} revision={sesion.revision} nota={sesion.revisionNota} />
+            <p className="mb-3 text-sm">
+              Estado: <InsigniaRevision revision={sesion.revision} />
+            </p>
+            <FormularioRevision
+              key={sesion.id}
+              accion={guardarRevision.bind(null, sesion.id)}
+              revision={sesion.revision}
+              nota={sesion.revisionNota}
+            />
             {sesion.revisadaEn && (
               <p className="mt-2 text-xs text-tinta-3">Revisada el {fechaHora(sesion.revisadaEn, zona)}</p>
             )}
@@ -155,63 +164,6 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode })
       <dt className="text-xs text-tinta-3 first-letter:uppercase">{etiqueta}</dt>
       <dd>{children}</dd>
     </div>
-  );
-}
-
-function FormularioRevision({
-  sesionId,
-  revision,
-  nota,
-}: {
-  sesionId: number;
-  revision: "bien" | "mal" | null;
-  nota: string | null;
-}) {
-  const accion = guardarRevision.bind(null, sesionId);
-  const boton = "flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors";
-  return (
-    <form action={accion} className="flex flex-col gap-3">
-      <p className="text-sm">
-        Estado: <InsigniaRevision revision={revision} />
-      </p>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="nota" className="text-xs font-semibold text-tinta-2">
-          Nota (opcional)
-        </label>
-        <textarea
-          id="nota"
-          name="nota"
-          rows={3}
-          maxLength={2000}
-          defaultValue={nota ?? ""}
-          placeholder="Qué estuvo bien o qué debió responder distinto"
-          className="rounded-lg border border-borde bg-superficie px-3 py-2 text-sm"
-        />
-      </div>
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          name="revision"
-          value="bien"
-          className={`${boton} ${revision === "bien" ? "border-exito bg-exito-fondo text-exito" : "border-borde hover:bg-superficie-2"}`}
-        >
-          ✓ Respondió bien
-        </button>
-        <button
-          type="submit"
-          name="revision"
-          value="mal"
-          className={`${boton} ${revision === "mal" ? "border-critico bg-critico-fondo text-critico" : "border-borde hover:bg-superficie-2"}`}
-        >
-          ✕ Respondió mal
-        </button>
-      </div>
-      {revision && (
-        <button type="submit" name="revision" value="quitar" className="text-xs text-tinta-3 hover:text-tinta hover:underline">
-          Quitar revisión
-        </button>
-      )}
-    </form>
   );
 }
 
