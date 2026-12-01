@@ -37,8 +37,20 @@ async function catalogoSeguro(): Promise<VocabularioCatalogo[] | null> {
   }
 }
 
+/** "lunes, 30 de noviembre de 2026" en la zona horaria del negocio (la misma del panel). */
+export function fechaDeHoy(ahora = new Date()): string {
+  const zona = process.env.PANEL_ZONA_HORARIA?.trim() || "America/Bogota";
+  return new Intl.DateTimeFormat("es-CO", {
+    timeZone: zona,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(ahora);
+}
+
 function formatearContacto(contacto: Awaited<ReturnType<typeof obtenerContacto>>): string {
-  const lineas = ["# Datos del contacto"];
+  const lineas = [`# Fecha de hoy\n${fechaDeHoy()}\n`, "# Datos del contacto"];
   lineas.push(`Nombre: ${contacto?.nombre ?? "desconocido"}`);
   const memoria = Object.entries(contacto?.memoria ?? {});
   if (memoria.length === 0) {
@@ -53,7 +65,7 @@ function formatearContacto(contacto: Awaited<ReturnType<typeof obtenerContacto>>
 /**
  * Arma el contexto para Claude:
  * - system[0]: prompt + base de conocimiento + catálogo de vocabularios (estable → se cachea);
- * - system[1]: datos del contacto (cambia por usuario → va después del punto de caché);
+ * - system[1]: fecha de hoy y datos del contacto (cambian por día y por usuario → van después del punto de caché);
  * - messages: últimos HISTORY_LIMIT mensajes de la sesión.
  *
  * Devuelve null si el último mensaje no es del usuario (no hay nada nuevo que responder).

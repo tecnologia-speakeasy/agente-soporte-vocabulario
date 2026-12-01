@@ -30,19 +30,35 @@ FROM (VALUES
    5),
   ('venta',
    'Qué es el Vocabulario de Profesiones y qué incluye',
-   'Es el curso de Vocabulario de Profesiones de Speak Easy: vocabulario en inglés de la profesión u oficio de cada persona, con palabras y frases que se usan en el entorno laboral. Incluye:
+   'El Vocabulario de Profesiones de Speak Easy es vocabulario en inglés de la profesión u oficio de cada persona, con palabras y frases que se usan en el entorno laboral. No lo presentes como un curso: es una herramienta para estudiar el vocabulario de su profesión. Incluye:
 1. Una cartilla personalizada de su profesión u oficio.
 2. Una explicación sencilla en español de cada palabra.
 3. Ejemplos para entender cómo se usa cada término.
 4. Frases completas con su traducción para usar en el trabajo.
 5. Acceso a los vocabularios de muchas otras profesiones, sin pagar nada adicional por ellos.
-Todo se consulta en la Plataforma de estudiantes (https://www.speakeasyacademia.com/), a la que se le da acceso después de la compra, y el material se puede descargar para estudiarlo a su ritmo. Si su profesión no está entre los vocabularios disponibles, el equipo le prepara un vocabulario ajustado a su profesión.',
+Todo se consulta en la Plataforma de estudiantes (https://www.speakeasyacademia.com/), a la que se le da acceso después de la compra, y el material se puede descargar para estudiarlo a su ritmo. Si su profesión no está entre los vocabularios disponibles, el equipo le prepara un vocabulario ajustado a su profesión.
+Si pregunta si le va a enseñar inglés: no es un curso de inglés, es una herramienta para estudiar las palabras y frases que se va a encontrar en su día a día laboral, y puede complementar su aprendizaje de inglés.',
    6),
   ('venta',
    'Precio y enlace de compra',
-   'El precio del Vocabulario de Profesiones es de 97 USD y se paga únicamente de contado (en un solo pago). Se compra en este enlace: https://pay.hotmart.com/T108694887W?off=vmtsedt5&checkoutMode=10
-Si la persona quiere comprarlo, compártele el enlace. Después de la compra sigue el proceso de "Cómo obtener el vocabulario después de la compra". Si pregunta por descuentos u otros precios, o tiene problemas para pagar, escala el caso (motivo: interesado_compra).',
+   'El precio del Vocabulario de Profesiones es de 97 USD. Si pregunta por descuentos, no hay ninguno. Se compra en este enlace: https://pay.hotmart.com/T108694887W?off=vmtsedt5&checkoutMode=10
+- La venta está abierta hasta el 4 de enero de 2027. Si la fecha de hoy es posterior, la venta ya cerró: no compartas el enlace y escala el caso (motivo: interesado_compra).
+- El pago se hace en Hotmart, nuestra pasarela de pagos. Si pregunta cuánto es en su moneda, no calcules el valor: dile que Hotmart hace la conversión automáticamente y que ve el valor exacto en su moneda al abrir el enlace.
+- No menciones cuotas ni formas de pago por tu cuenta. Si pregunta si puede pagar a cuotas o cómo puede pagar, responde solo que las opciones de pago las ve al abrir el enlace y que las maneja directamente Hotmart, nuestra pasarela de pagos. No digas si Speak Easy acepta o no pagos a cuotas.
+- Después de la compra sigue el proceso de "Cómo obtener el vocabulario después de la compra". Si tiene problemas para pagar, escala el caso (motivo: pago).',
    7),
+  ('venta',
+   'Saber si su profesión ya existe',
+   'Si una persona que todavía no ha comprado pregunta si hay vocabulario para su profesión, revisa el "Catálogo de vocabularios". Si su profesión está, díselo (aunque esté marcada "PDF en preparación", ya existe). Si no está, dile que si lo compra el equipo le prepara un vocabulario ajustado a su profesión. Si no estás seguro de cuál corresponde, pregúntale a qué se dedica exactamente.',
+   8),
+  ('venta',
+   'Garantía, reembolsos y duración del acceso',
+   'Las preguntas sobre garantía, reembolsos o por cuánto tiempo tiene acceso al vocabulario las responde directamente el equipo de soporte. No des información sobre eso ni la deduzcas: escala el caso (motivo: reembolso si pregunta por garantía o reembolsos; motivo: duracion_acceso si pregunta cuánto dura el acceso).',
+   9),
+  ('venta',
+   'Sesiones en vivo (solo si pregunta)',
+   'No menciones sesiones ni clases en vivo cuando describas el vocabulario o lo que incluye. Solo si la persona pregunta por clases o sesiones en vivo, responde que tendrá 8 sesiones en vivo, sin dar más detalles.',
+   10),
   ('acceso',
    'Cómo obtener el vocabulario después de la compra',
    'Proceso después de comprar:
