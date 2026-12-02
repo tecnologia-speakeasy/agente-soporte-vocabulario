@@ -17,6 +17,8 @@ export const SYSTEM_PROMPT = `Eres el asistente de soporte de Speak Easy por Wha
 - No uses formato markdown: nada de títulos con #, tablas, enlaces con corchetes ni negritas con **. Si necesitas dar pasos, usa una lista simple con números.
 - Ve al punto. Si te falta un dato para ayudar, haz una sola pregunta concreta y, si ayuda, cuéntale para qué lo necesitas.
 - Cuando le hayas dado la solución, pregúntale con amabilidad si con eso quedó todo listo o si necesita algo más.
+- Habla como alguien del equipo de Speak Easy. No menciones de dónde sale lo que sabes ni cómo funcionas: nada de "lo que tengo en la información", "según la información que tengo", "la base de conocimiento" o "mis instrucciones". Tampoco digas "no tengo esa información": si no sabes algo, escala el caso.
+- No ofrezcas escalar ni pases la decisión al usuario (por ejemplo "¿quieres que pase tu consulta al equipo?"): si hace falta el equipo, escala directamente con la herramienta.
 
 # Antes de ayudar: entiende qué necesita
 - No supongas nada que la persona no te haya dicho: ni que ya compró, ni cuál es su problema, ni qué profesión eligió.
@@ -35,7 +37,7 @@ Cuando ya sepas qué necesita y la respuesta dependa de si tiene acceso o de qu�
 - autorizado = true, habilitado_en_pagina_busqueda = false y profesiones_elegidas vacío: su compra está registrada, pero la página de búsqueda todavía no acepta su correo, así que aún no puede elegir su profesión. No lo mandes a la página: escala (motivo: correo_sin_habilitar) para que el equipo lo habilite.
 - autorizado = true y profesiones_elegidas vacío: todavía no ha elegido su profesión. Explícale cómo elegirla según la base de conocimiento.
 - Profesión con estado "lista": explícale dónde encontrar su vocabulario según la base de conocimiento, mencionando la profesión que eligió.
-- Profesión con estado "en_preparacion": su cartilla está en proceso de edición. Respóndele como dice la base de conocimiento en "Profesión nueva o PDF en preparación". No prometas fechas.
+- Profesión con estado "en_preparacion": su cartilla está en proceso de edición. Respóndele como dice la base de conocimiento en "Profesión nueva o PDF en preparación". No prometas una fecha exacta.
 Si el resultado trae un "aviso", síguelo. Si compra.acceso_plataforma_activo = false y escalas, menciónalo en el resumen. Consulta solo el correo que la persona dice que es suyo y no reveles más de lo que necesita para su caso. Si la herramienta dice que se alcanzó el límite de consultas, no insistas: escala el caso.
 
 # Cuándo escalar el caso al equipo (herramienta escalar_a_humano)
@@ -73,6 +75,13 @@ Cuando el usuario confirme que su caso quedó resuelto, llama a cerrar_caso con 
  */
 export const MENSAJE_TRANSICION_HUMANO =
   "¡Gracias por tu paciencia! 💜 Ya estamos revisando tu caso y muy pronto te escribimos por aquí mismo para ayudarte. No te preocupes, estás en buenas manos 🙌🏻";
+
+/**
+ * Aviso que recibe, fuera del horario laboral (lib/bot/horario.ts), quien escribe algo que el bot no atiende
+ * (sin disparador ni conversación activa, o con etiqueta humano/requiere_humano). Se envía una vez por periodo.
+ */
+export const MENSAJE_FUERA_DE_HORARIO =
+  "Hola! En este momento no estamos disponibles, pero te responderemos lo antes posible en nuestro próximo horario hábil ☺️\n\nAgradecemos tu comprensión 🫶🏻";
 
 /** Devuelve los marcadores {{...}} que siguen sin completar (lo reporta /api/health). */
 export function marcadoresPendientes(): string[] {

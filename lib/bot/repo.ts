@@ -326,3 +326,36 @@ export async function registrarEscalado(datos: {
     VALUES (${datos.contactId}, ${datos.sesionId}, ${datos.motivo}, ${datos.resumen})
   `;
 }
+
+// ---------- avisos de fuera de horario ----------
+
+/**
+ * Reserva el aviso de fuera de horario de este contacto para el periodo. Devuelve el id de la reserva,
+ * o null si ya se le envió (o se le está enviando) en este periodo.
+ */
+export async function reservarAvisoFueraDeHorario(datos: {
+  contactId: string;
+  periodo: Date;
+  motivo: "sin_disparador" | "etiqueta";
+  esPrueba: boolean;
+}): Promise<number | null> {
+  const sql = getSql();
+  const filas = await sql<{ id: number }[]>`
+    INSERT INTO avisos_fuera_de_horario (contact_id, periodo, motivo, es_prueba)
+    VALUES (${datos.contactId}, ${datos.periodo}, ${datos.motivo}, ${datos.esPrueba})
+    ON CONFLICT (contact_id, periodo) DO NOTHING
+    RETURNING id
+  `;
+  return filas[0]?.id ?? null;
+}
+
+export async function confirmarAvisoFueraDeHorario(id: number, ghlMessageId: string | null): Promise<void> {
+  const sql = getSql();
+  await sql`UPDATE avisos_fuera_de_horario SET ghl_message_id = ${ghlMessageId}, enviado_en = now() WHERE id = ${id}`;
+}
+
+/** Si el envío falló, libera la reserva para que un mensaje posterior lo intente de nuevo. */
+export async function liberarAvisoFueraDeHorario(id: number): Promise<void> {
+  const sql = getSql();
+  await sql`DELETE FROM avisos_fuera_de_horario WHERE id = ${id}`;
+}

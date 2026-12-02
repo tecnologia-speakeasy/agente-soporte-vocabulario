@@ -15,10 +15,11 @@ WhatsApp → GHL (flujo "BOT VOCABULARIO") → POST /api/webhook/ghl → 200 inm
 1. **Seguridad**: el webhook exige el header `x-webhook-secret` igual a `GHL_WEBHOOK_SECRET`.
 2. **Respuesta inmediata**: guarda el payload en `webhook_logs`, responde `200` y procesa el resto en segundo plano con `waitUntil`, así GHL no reintenta.
 3. **Idempotencia**: si el `message_id` ya existe, no hace nada. Si GHL no lo envía, usa un hash de contacto + texto + minuto.
-4. **Etiquetas**: si el contacto tiene `humano` o `requiere_humano`, el bot nunca responde. Si el payload no trae etiquetas, las consulta en GHL.
+4. **Etiquetas**: si el contacto tiene `humano` o `requiere_humano`, el bot nunca responde (solo le envía el aviso de fuera de horario, ver abajo). Si el payload no trae etiquetas, las consulta en GHL.
 5. **Activación**: el bot solo habla cuando el mensaje coincide con un **disparador** (tabla `disparadores`) o cuando ya hay una **sesión activa** sin vencer (`SESSION_TTL_HOURS`, contado desde que se activó o reactivó con un disparador).
    - `mensaje_exacto`: se compara normalizado (minúsculas, sin tildes, sin signos ni emojis, sin espacios extra).
    - `palabra_clave`: debe aparecer en el mensaje como palabra o frase completa ("soporte vocabulario" activa con "Hola, soporte vocabulario por favor", pero no con "soporte vocabularios").
+   - **Aviso de fuera de horario**: el horario laboral es de lunes a viernes de 8:00 a. m. a 5:30 p. m., hora de Colombia ([lib/bot/horario.ts](lib/bot/horario.ts); los festivos cuentan como días hábiles). Fuera de ese horario, si el mensaje no activa al bot o el contacto tiene `humano`/`requiere_humano`, el bot envía `MENSAJE_FUERA_DE_HORARIO` ([lib/prompts/system.ts](lib/prompts/system.ts)) **una sola vez por periodo** (de un cierre al siguiente inicio: un fin de semana completo es un solo periodo), aunque la persona escriba varias veces. En los mensajes sin disparador espera 30 s antes de enviarlo: si la persona sigue escribiendo, decide su último mensaje (así "Hola" + "no encuentro mi vocabulario" lo responde el bot, sin aviso). Los avisos quedan en la tabla `avisos_fuera_de_horario`. Cambiar el horario o el texto requiere desplegar.
 6. **Debounce**: espera `DEBOUNCE_SECONDS`. Si en ese tiempo llega otro mensaje del mismo contacto, este termina y responde el más reciente. Así, varios mensajes seguidos reciben una sola respuesta.
 7. **Claude**: recibe el system prompt, la base de conocimiento activa, el catálogo de vocabularios, la memoria del contacto y los últimos `HISTORY_LIMIT` mensajes de la sesión. Puede usar cuatro herramientas:
    - `verificar_acceso_vocabulario`: con el correo de compra, revisa si está autorizado y qué profesión eligió (ver [Datos del programa](#datos-del-programa-esquema-vocabulario)).
@@ -222,8 +223,8 @@ Antes de empezar, crea el campo personalizado de contacto **`motivo_escalado`** 
 ### 1. Flujo "BOT VOCABULARIO"
 
 - **Activador**: "El cliente ha respondido" (Customer Replied), canal **WhatsApp**. Activa **permitir reingreso**.
-- **Condición**: si las etiquetas del contacto incluyen `humano` o `requiere_humano` → **fin del flujo**.
-- **Si no**, acción **Webhook**:
+- **Sin condiciones**: todos los mensajes van al webhook. El bot ya ignora a los contactos con `humano` o `requiere_humano` y, fuera del horario laboral, les envía el aviso de fuera de horario una vez por periodo. (Si se deja una condición que corta el flujo para esas etiquetas, esos contactos no reciben el aviso.)
+- Acción **Webhook**:
   - Método: `POST`
   - URL: `https://<dominio-vercel>/api/webhook/ghl`
   - Header: `x-webhook-secret: <el valor de GHL_WEBHOOK_SECRET>`
@@ -238,6 +239,8 @@ Antes de empezar, crea el campo personalizado de contacto **`motivo_escalado`** 
     | `tags` | `{{contact.tags}}` |
 
 El webhook también entiende los datos dentro de `customData` y los nombres estándar de GHL (`contactId`, `message.body`, `full_name`, `phone`, `tags`...).
+
+El aviso de fuera de horario lo envía el bot, así que no debe haber otro flujo de GHL que responda fuera de horario a los mensajes de WhatsApp: si lo hay, a quien escribe al bot le llegarían las dos respuestas.
 
 ### 2. Flujo "Escalar a humano – Vocabulario"
 
@@ -277,10 +280,11 @@ lib/db.ts                      Cliente de Postgres
 lib/auth.ts                    Comparación segura de secretos / ADMIN_TOKEN
 lib/ghl.ts                     Cliente de la API de GHL (+ versión simulada)
 lib/claude.ts                  Cliente de Anthropic
-lib/prompts/system.ts          System prompt y mensaje de transición
+lib/prompts/system.ts          System prompt, mensaje de transición y aviso de fuera de horario
 lib/bot/handler.ts             Flujo completo y ciclo de herramientas
 lib/bot/prueba.ts              Simulador sin GHL (lo usan /api/test-chat y el chat del panel)
 lib/bot/activation.ts          Normalización, disparadores y sesiones
+lib/bot/horario.ts             Horario laboral (aviso de fuera de horario)
 lib/bot/tools.ts               Herramientas del agente
 lib/bot/context.ts             Contexto para Claude
 lib/bot/payload.ts             Extracción tolerante del payload
@@ -289,6 +293,7 @@ lib/bot/vocabulario.ts         Lectura del esquema vocabulario (acceso, profesio
 db/migrations/001_init.sql     Esquema inicial
 db/migrations/002_*.sql        Contador de correos verificados por sesión
 db/migrations/003_*.sql        Monitoreo: turnos_bot, enlace webhook ↔ conversación, revisión manual
+db/migrations/004_*.sql        Avisos de fuera de horario (uno por contacto y periodo)
 db/seed.sql                    Disparadores y conocimiento iniciales
 scripts/migrate.ts             npm run db:migrate / db:seed
 ```

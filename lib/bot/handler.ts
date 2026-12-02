@@ -4,18 +4,23 @@ import { llamarClaude, textoDeRespuesta, type MensajeClaude, type RespuestaClaud
 import { getEnv } from "../env";
 import { clienteGhlReal, type ClienteGhl } from "../ghl";
 import { costoEstimado } from "../precios";
+import { MENSAJE_FUERA_DE_HORARIO } from "../prompts/system";
 import { resolverActivacion } from "./activation";
 import { construirContexto } from "./context";
+import { inicioPeriodoFueraDeHorario } from "./horario";
 import { extraerDatos, tieneEtiquetaDeBloqueo, type DatosEntrantes } from "./payload";
 import {
   asignarSesionAMensaje,
   cerrarWebhookLog,
+  confirmarAvisoFueraDeHorario,
   estadoSesion,
   existeMensaje,
   guardarMensaje,
   hayMensajeMasReciente,
+  liberarAvisoFueraDeHorario,
   marcarSesionPrueba,
   registrarTurno,
+  reservarAvisoFueraDeHorario,
   tocarSesion,
   upsertContacto,
   vincularWebhookLog,
@@ -42,6 +47,55 @@ export interface OpcionesProceso {
   tagsSimuladas?: string[] | null;
   /** Fila de webhook_logs de este mensaje (para enlazarla con la conversación y el turno). */
   logId?: number | null;
+  /** Solo pruebas: hora simulada para decidir si es fuera del horario laboral. */
+  ahora?: Date;
+}
+
+/**
+ * Segundos que espera el aviso de fuera de horario antes de enviarse, por si la persona sigue escribiendo
+ * (por ejemplo "Hola" y luego su pregunta, que sí activa al bot). Debe quedar bien por debajo de maxDuration.
+ */
+const ESPERA_AVISO_FUERA_DE_HORARIO_S = 30;
+
+/**
+ * Fuera del horario laboral, envía el aviso a quien escribió algo que el bot no atiende, una sola vez
+ * por periodo fuera de horario. Devuelve una nota para el detalle del resultado (null si es horario laboral).
+ */
+async function avisarFueraDeHorario(
+  contactId: string,
+  motivo: "sin_disparador" | "etiqueta",
+  mensajeId: number | null,
+  opciones: OpcionesProceso,
+  salida: ResultadoProceso,
+): Promise<string | null> {
+  const periodo = inicioPeriodoFueraDeHorario(opciones.ahora ?? new Date());
+  if (!periodo) return null;
+
+  if (mensajeId !== null) {
+    // Si la persona sigue escribiendo, decide su último mensaje: así "Hola" + "no encuentro mi vocabulario"
+    // lo atiende el bot sin aviso, y 10 "hola" seguidos generan un solo aviso.
+    if (opciones.debounce) await esperar(ESPERA_AVISO_FUERA_DE_HORARIO_S * 1000);
+    if (await hayMensajeMasReciente(contactId, mensajeId)) {
+      return "Aviso de fuera de horario: lo decide un mensaje más reciente";
+    }
+  }
+
+  // La reserva es única por contacto y periodo, aunque lleguen varios mensajes a la vez.
+  const id = await reservarAvisoFueraDeHorario({ contactId, periodo, motivo, esPrueba: opciones.modoPrueba });
+  if (id === null) return "Aviso de fuera de horario ya enviado en este periodo";
+  try {
+    const { messageId } = await opciones.ghl.sendWhatsApp(contactId, MENSAJE_FUERA_DE_HORARIO);
+    salida.mensajesEnviados.push(MENSAJE_FUERA_DE_HORARIO);
+    await confirmarAvisoFueraDeHorario(id, messageId);
+    return "Se envió el aviso de fuera de horario";
+  } catch (error) {
+    await liberarAvisoFueraDeHorario(id).catch(() => {});
+    throw error;
+  }
+}
+
+function conNota(detalle: string, nota: string | null): string {
+  return nota ? `${detalle} · ${nota}` : detalle;
 }
 
 /** Tokens, costo y modelo acumulados en las llamadas a Claude de un turno. */
@@ -226,7 +280,10 @@ export async function procesarMensaje(datos: DatosEntrantes, opciones: OpcionesP
     nombre ??= contacto.nombre;
     telefono ??= contacto.telefono;
   }
-  if (tieneEtiquetaDeBloqueo(tags)) return fin("ignorado_etiqueta", `Etiquetas: ${tags.join(", ")}`);
+  if (tieneEtiquetaDeBloqueo(tags)) {
+    const nota = await avisarFueraDeHorario(contactId, "etiqueta", null, opciones, salida);
+    return fin("ignorado_etiqueta", conNota(`Etiquetas: ${tags.join(", ")}`, nota));
+  }
 
   // 7. Contacto y mensaje entrante.
   await upsertContacto({ contactId, nombre, telefono });
@@ -235,7 +292,10 @@ export async function procesarMensaje(datos: DatosEntrantes, opciones: OpcionesP
 
   // 8. Activación.
   const activacion = await resolverActivacion(contactId, texto, env.SESSION_TTL_HOURS);
-  if (!activacion.activa) return fin("ignorado_sin_sesion", "Sin disparador y sin sesión activa");
+  if (!activacion.activa) {
+    const nota = await avisarFueraDeHorario(contactId, "sin_disparador", mensajeId, opciones, salida);
+    return fin("ignorado_sin_sesion", conNota("Sin disparador y sin sesión activa", nota));
+  }
   const sesionId = activacion.sesion.id;
   salida.sesionId = sesionId;
   await asignarSesionAMensaje(mensajeId, sesionId);

@@ -22,6 +22,8 @@ export interface EntradaPrueba {
   tags?: string[] | null;
   /** De dónde viene la prueba (queda en el payload de webhook_logs). */
   origen: "test-chat" | "panel";
+  /** Hora simulada (para probar el aviso de fuera de horario). Por defecto, la hora real. */
+  ahora?: Date;
 }
 
 export interface ResultadoPrueba extends ResultadoProceso {
@@ -54,7 +56,14 @@ export async function probarMensaje(entrada: EntradaPrueba): Promise<ResultadoPr
         telefono: entrada.telefono ?? null,
         tags: null,
       },
-      { ghl, debounce: entrada.debounce ?? false, modoPrueba: true, tagsSimuladas: entrada.tags ?? null, logId },
+      {
+        ghl,
+        debounce: entrada.debounce ?? false,
+        modoPrueba: true,
+        tagsSimuladas: entrada.tags ?? null,
+        logId,
+        ahora: entrada.ahora,
+      },
     );
     await cerrarWebhookLog(logId, r.resultado, r.detalle, entrada.contactId);
     return { ...r, accionesGhl: ghl.acciones };

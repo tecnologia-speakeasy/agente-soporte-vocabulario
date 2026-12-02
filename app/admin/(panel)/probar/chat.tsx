@@ -93,9 +93,12 @@ function elementosDeRespuesta(r: RespuestaChat): Elemento[] {
       id: nuevoId(),
       tipo: "evento",
       tono: "info",
-      texto: sinDisparador
-        ? "El bot no respondió: el mensaje no tiene una frase de inicio ni una palabra clave, y no hay una conversación abierta. En WhatsApp pasaría lo mismo."
-        : `El bot no respondió: ${r.detalle ?? r.resultado}`,
+      texto:
+        r.mensajes.length > 0
+          ? "El bot no atendió el mensaje, pero como es fuera del horario laboral envió el aviso de fuera de horario (una sola vez por periodo). En WhatsApp pasaría lo mismo."
+          : sinDisparador
+            ? "El bot no respondió: el mensaje no tiene una frase de inicio ni una palabra clave, y no hay una conversación abierta. En WhatsApp pasaría lo mismo."
+            : `El bot no respondió: ${r.detalle ?? r.resultado}`,
     });
   } else if (r.estado === "escalada") {
     nuevos.push({
