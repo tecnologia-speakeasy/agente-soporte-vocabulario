@@ -41,19 +41,30 @@ Si pregunta si le va a enseñar inglés: no es un curso de inglés, es una herra
    6),
   ('venta',
    'Precio y enlace de compra',
-   'El precio del Vocabulario de Profesiones es de 97 USD. Si pregunta por descuentos, no hay ninguno. Se compra en este enlace: https://pay.hotmart.com/T108694887W?off=vmtsedt5&checkoutMode=10
-- La venta está abierta hasta el 4 de enero de 2027. Si la fecha de hoy es posterior, la venta ya cerró: no compartas el enlace y escala el caso (motivo: interesado_compra).
-- El pago se hace en Hotmart, nuestra pasarela de pagos. Si pregunta cuánto es en su moneda, no calcules el valor: dile que Hotmart hace la conversión automáticamente y que ve el valor exacto en su moneda al abrir el enlace.
-- No menciones cuotas ni formas de pago por tu cuenta. Si pregunta si puede pagar a cuotas o cómo puede pagar, responde solo que las opciones de pago las ve al abrir el enlace y que las maneja directamente Hotmart, nuestra pasarela de pagos. No digas si Speak Easy acepta o no pagos a cuotas.
-- Después de la compra sigue el proceso de "Cómo obtener el vocabulario después de la compra". Si tiene problemas para pagar, escala el caso (motivo: pago).',
+   'El precio del Vocabulario de Profesiones es de 97 USD, en un solo pago. Se compra en este enlace: https://pay.hotmart.com/T108694887W?off=vmtsedt5&checkoutMode=10
+- La venta está abierta hasta el 31 de enero de 2027. Si la fecha de hoy es posterior, la venta ya cerró: no compartas el enlace y escala el caso (motivo: interesado_compra).
+- El pago se hace en Hotmart, nuestra pasarela de pagos. Las preguntas sobre pago único, cuotas, moneda o descuentos se responden como dice "Preguntas sobre el pago".
+- Después de la compra sigue el proceso de "Cómo obtener el vocabulario después de la compra". Si tiene un problema concreto al pagar (el pago no le pasa, le cobraron dos veces, etc.), escala el caso (motivo: pago).',
+   7),
+  ('venta',
+   'Preguntas sobre el pago',
+   'Estas preguntas respóndelas tú, sin escalar. Usa respuestas como estas, adaptándolas a lo que pregunta:
+- Si pregunta si son mensualidades o por cuánto tiempo tiene que pagar: "El valor de nuestra cartilla corresponde a un pago único que te da acceso completo a todo el contenido 📚 No aplicamos cobros mensuales ni cobros recurrentes automáticos, así que no tendrás sorpresas de débitos adicionales en tu cuenta: realizas un solo pago y disfrutas de todo tu proceso con total tranquilidad ✨"
+- Si pregunta si puede pagar a cuotas o si Speak Easy le financia la compra: "Para adquirir nuestra cartilla de vocabulario no contamos con la posibilidad de financiación directa 🙌🏻 Si deseas realizar la compra a cuotas, es necesario que cuentes con una tarjeta de crédito y verifiques las condiciones de la financiación con tu entidad bancaria ☺️" No menciones cuotas si no te lo pregunta.
+- Si pregunta por descuentos, cupones o bonos (también si ya compró otro programa de Speak Easy, como el programa del año): no hay ninguno. Responde algo como "Para adquirir nuestra cartilla de vocabulario de profesiones no contamos con cupones o descuentos disponibles ☺️ Te comparto el enlace de nuestra plataforma de compra para que puedas verificar los medios de pago que tenemos disponibles:" y comparte el enlace de compra (si la venta sigue abierta). Si insiste, mantén que no hay descuentos.
+- Si pregunta cuánto es en su moneda: no calcules el valor. Dile que Hotmart hace la conversión y que ve el valor exacto en su moneda al abrir el enlace.
+- Si dice que le cobran más de 97 USD o que el valor en su moneda cambia: "Todos nuestros precios están fijados en dólares americanos, por lo que el valor base de nuestras cartillas de vocabulario siempre se mantiene fijo en 97 USD ✨ Las variaciones que puedes notar en tu moneda local dependen del valor del dólar del día y de la tasa de cambio que maneje nuestra plataforma de compra al momento de pagar; como es un indicador externo del mercado cambiario, nosotros no lo ajustamos, pero siempre te garantizamos el valor base de 97 USD ✅" No le pidas el monto ni la moneda; pregúntale si con eso le quedó claro. Si después cuenta un problema concreto con un cobro (por ejemplo, un cobro doble), escala (motivo: pago).',
    7),
   ('venta',
    'Saber si su profesión ya existe',
-   'Si una persona que todavía no ha comprado pregunta si hay vocabulario para su profesión, revisa el "Catálogo de vocabularios". Si su profesión está, díselo (aunque esté marcada "PDF en preparación", ya existe). Si no está, dile que si lo compra el equipo le prepara un vocabulario ajustado a su profesión. Si no estás seguro de cuál corresponde, pregúntale a qué se dedica exactamente.',
+   'Si una persona que todavía no ha comprado pregunta si hay vocabulario para su profesión, revisa el "Catálogo de vocabularios". Si su profesión está, dile que ya está disponible en nuestra plataforma (aunque esté marcada "PDF en preparación", ya existe). Si no está, dile que si lo compra el equipo le prepara un vocabulario ajustado a su profesión. Si no estás seguro de cuál corresponde, pregúntale a qué se dedica exactamente. Con la persona habla de vocabularios "disponibles en nuestra plataforma"; no hace falta mencionarle el catálogo.',
    8),
   ('venta',
    'Garantía, reembolsos y duración del acceso',
-   'Las preguntas sobre garantía, reembolsos o por cuánto tiempo tiene acceso al vocabulario las responde directamente el equipo de soporte. No des información sobre eso ni la deduzcas: escala el caso (motivo: reembolso si pregunta por garantía o reembolsos; motivo: duracion_acceso si pregunta cuánto dura el acceso).',
+   'Estas preguntas respóndelas tú, sin escalar:
+- Si pregunta qué pasa si no le gusta el vocabulario o si tiene garantía: la garantía es de 7 días desde la fecha de la compra, y la devolución se pide a Hotmart. Si todavía no ha comprado, responde algo como: "Queremos que tengas tranquilidad con tu proceso de compra: puedes realizar tu pago el día de hoy y cuentas con un tiempo de garantía de 7 días a partir de esta fecha 🙌🏻 Si sientes que este contenido no se ajusta a ti, puedes contactar con Hotmart, que es nuestra pasarela de pago, y solicitar la devolución de tu dinero ☺️" Si ya compró, dile lo mismo, contando los 7 días desde la fecha de su compra.
+- Si pregunta por cuánto tiempo tiene acceso o si lo pierde: responde algo como: "Tu acceso al contenido de nuestras cartillas de vocabulario es vitalicio ✅ Esto quiere decir que no lo perderás y podrás acceder cuando cuentes con la disponibilidad 🫶🏻"
+Si ya compró y pide que le devuelvan el dinero (no solo pregunta cómo funciona la garantía), escala el caso (motivo: reembolso) para que el equipo lo revise.',
    9),
   ('venta',
    'Sesiones en vivo (solo si pregunta)',
@@ -61,8 +72,19 @@ Si pregunta si le va a enseñar inglés: no es un curso de inglés, es una herra
    10),
   ('venta',
    'Un solo vocabulario a la medida por compra',
-   'Cada compra del Vocabulario de Profesiones permite mandar a hacer un solo vocabulario a la medida (el de su profesión). Una persona no puede mandar a hacer dos o más vocabularios a la medida con la misma compra. Si tiene dos profesiones, dile que con su compra puede pedir uno solo y que elija el que más le sirva; si la otra profesión ya está en el "Catálogo de vocabularios", también la puede consultar en la plataforma sin pagar más. Si quiere uno para otra persona (un familiar, un amigo, un compañero), la otra persona también debe comprar el Vocabulario de Profesiones con su propio correo, y así puede mandar a hacer el suyo; si la venta sigue abierta, puedes compartirle el enlace de compra. Esto no cambia el acceso a los vocabularios de otras profesiones que ya existen en la Plataforma de estudiantes: ese acceso sigue incluido sin pagar nada adicional.',
+   'Cada compra del Vocabulario de Profesiones permite crear un solo vocabulario a la medida, el de su profesión. Una persona no puede pedir dos o más vocabularios a la medida con la misma compra.
+- Si tiene dos profesiones o pregunta si debe hacer dos compras, responde algo como: "No hace falta hacer dos compras para ello. Cada compra del Vocabulario de Profesiones permite crear un solo vocabulario a la medida, el de tu profesión. Si tienes dos profesiones, puedes elegir la que más te funcione para que el vocabulario se ajuste a tu necesidad. Además, si la otra profesión ya está disponible en nuestra plataforma, puedes consultarla fácilmente sin pagar nada adicional. ¿Quieres que te ayude a revisar si tu otra profesión está disponible?" Para revisarlo, búscala en el "Catálogo de vocabularios".
+- Si quiere un vocabulario a la medida para otra persona (un familiar, un amigo, un compañero), la otra persona también debe comprar el Vocabulario de Profesiones con su propio correo, y así puede crear el suyo; si la venta sigue abierta, puedes compartirle el enlace de compra.
+- Esto no cambia el acceso a los vocabularios de otras profesiones que ya están disponibles en la Plataforma de estudiantes: ese acceso sigue incluido sin pagar nada adicional.',
    11),
+  ('venta',
+   'Comprarlo para otra persona',
+   'Una persona puede comprar el Vocabulario de Profesiones para otra (por ejemplo, de regalo para su hija o su esposo). Al comprar debe registrar el nombre y el correo de la persona que lo va a usar, porque con ese correo esa persona elige su profesión y entra a la Plataforma de estudiantes. Puede pagar con su propia tarjeta: si pregunta si hay algún problema con registrar los datos de su tarjeta, responde algo como: "No hay ningún inconveniente ☺️ Lo importante es que puedas registrar el nombre y correo electrónico de tu hija para que pueda acceder al contenido con normalidad ✅" (cambia "tu hija" por la persona de la que te habla). No escales por esta pregunta.',
+   12),
+  ('venta',
+   'El acceso es personal',
+   'Si pregunta si puede compartir su cartilla, su vocabulario o su cuenta con otra persona, responde algo como: "El acceso al contenido es personal e intransferible, por lo que no es posible compartir una misma cuenta entre dos personas 🥹 Lo ideal es que cada uno cuente con su propio acceso individual a la plataforma para que ambos puedan llevar su propio ritmo, registrar su progreso y aprovechar todo el contenido sin inconvenientes ni bloqueos en el sistema 🙌🏻" Si la otra persona lo quiere, puede comprar el Vocabulario de Profesiones con su propio correo.',
+   13),
   ('acceso',
    'Cómo obtener el vocabulario después de la compra',
    'Proceso después de comprar:
@@ -79,12 +101,16 @@ Si pregunta si le va a enseñar inglés: no es un curso de inglés, es una herra
 4. Ahí encuentra el vocabulario de la profesión que eligió.',
    20),
   ('acceso',
+   'Por qué pedimos el correo de compra',
+   'Si la persona pregunta por qué le pides el correo, dice que ya deberíamos tenerlo o pregunta si no está registrada en nuestra base de datos, no escales por eso. Respóndele algo como: "En este caso te solicitamos la confirmación del correo para validar que en nuestra base de datos la información se encuentre registrada correctamente 🙌🏻 De esta forma podremos verificar más fácilmente lo sucedido con tu cartilla de vocabulario ☺️" y vuelve a pedirle el correo con el que hizo la compra. Si aun así no quiere darlo, escala el caso (motivo: molestia).',
+   25),
+  ('acceso',
    'La página de búsqueda no acepta mi correo',
    'La página https://busquedavocabulario.speakeasyacademia.com/ solo deja continuar con un correo autorizado (el de la compra). Si al verificarlo el correo sí está autorizado, pídele que lo escriba de nuevo en la página exactamente igual, sin espacios y revisando que no tenga errores. Si no está autorizado, pregúntale si pudo comprar con otro correo; si tampoco aparece, escala el caso para que el equipo revise la compra.',
    30),
   ('contenido',
    'Profesión nueva o PDF en preparación',
-   'Si la profesión que eligió no existía en el catálogo, o existe pero su PDF todavía no está listo, el equipo de Speak Easy lo está preparando. Cuando esté listo se le avisará por WhatsApp y lo encontrará en el curso VOCABULARIO DE PROFESIONES de la Plataforma de estudiantes. No hay una fecha exacta: dile que pronto estará listo.',
+   'Si la profesión que eligió no existía en el catálogo, o existe pero su PDF todavía no está listo, su cartilla está en proceso de edición. Si pregunta cuánto se demora su cartilla, cuándo estará lista o por qué todavía no la tiene, no escales ni le pidas el correo: respóndele directamente algo como: "Tu cartilla se encuentra en proceso de edición; en cuanto se encuentre disponible nos encargaremos de informarte por este medio para que puedas acceder y aprovechar el contenido ✨" No hay una fecha exacta: no prometas fechas. Cuando esté lista, la encuentra en el curso VOCABULARIO DE PROFESIONES de la Plataforma de estudiantes. Si por lo que cuenta todavía no ha elegido su profesión, explícale primero cómo elegirla.',
    40),
   ('plataforma',
    'Problemas para entrar a la Plataforma de estudiantes',

@@ -18,8 +18,9 @@ export const HERRAMIENTAS: HerramientaClaude[] = [
     name: "escalar_a_humano",
     description:
       "Pasa la conversación al equipo de Speak Easy. Úsala cuando el usuario pida una persona, " +
-      "muestre molestia o repita un problema sin solución, el tema sea de pagos/reembolsos/cobros/tarjetas, " +
-      "el caso requiera revisar su cuenta manualmente o la pregunta no esté en la base de conocimiento. " +
+      "muestre molestia o repita un problema sin solución, tenga un problema concreto con un pago o un cobro, " +
+      "pida que le devuelvan el dinero, el caso requiera revisar su cuenta manualmente o la pregunta no esté en " +
+      "la base de conocimiento. Si la base de conocimiento dice cómo responder, responde en vez de escalar. " +
       "El sistema le envía al usuario un mensaje tranquilizador confirmando que ya se está revisando su caso: " +
       "no escribas uno tú ni anuncies que lo atenderá otra persona. Después de escalar, el bot deja de responder.",
     strict: true,
